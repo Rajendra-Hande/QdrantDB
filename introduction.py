@@ -43,9 +43,37 @@ collection_name = "my_first_collection"
 client.create_collection(
     collection_name=collection_name,
     vectors_config=models.VectorParams(
-        size=768, # Dimensionality of the vector
+        size=4, # Dimensionality of the vector
         distance=models.Distance.COSINE # Distnace metric for similarity search
     )
+)
+
+# points are the core data entries in Qdrant. Each point can be associated with
+    # 1. ID: Unique Identifier
+    # 2. Vector data: An array of numeric values
+    # 3. Payload(Optional): additional metadata in the form of key-value pairs,
+    #    which can be used for filtering and 
+
+points = [
+    models.PointStruct(
+        id= 1,
+        vector=[0.2, 1.2, 0.2, -0.43],
+        payload={
+            "category":"example"
+        }
+    ),
+    models.PointStruct(
+            id= 2,
+            vector=[0.3, 1.4, 0.3, -0.45],
+            payload={
+                "category":"demo"
+            }
+        )
+] 
+
+client.upsert(
+    collection_name = collection_name,
+    points=points
 )
 
 print (client.get_collections())
