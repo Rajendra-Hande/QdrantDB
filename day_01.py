@@ -39,7 +39,7 @@ client = QdrantClient(
 
 collection_name = "my_first_collection"
 
-client.delete_collection(collection_name)
+#client.delete_collection(collection_name)
 
 # Create a collection with specified vector parameters
 client.create_collection(
@@ -55,6 +55,12 @@ client.create_collection(
     # 2. Vector data: An array of numeric values
     # 3. Payload(Optional): additional metadata in the form of key-value pairs,
     #    which can be used for filtering and 
+
+client.create_payload_index(
+    collection_name=collection_name,
+    field_name="category",
+    field_schema=models.PayloadSchemaType.KEYWORD
+)
 
 points = [
     models.PointStruct(
@@ -94,11 +100,11 @@ Search_result = client.query_points(
 print(Search_result)
 
 # filtered serach
-search_filter = models.filter(
+search_filter = models.Filter(
     must=[
         models.FieldCondition(
             key="category",
-            match=models.matchValue(value="example")
+            match=models.MatchValue(value="example")
         )
     ]
 )
