@@ -150,5 +150,15 @@ client.upload_points(
 
 print(f"uploaded {id} vectors")
 
+results = client.query_points(
+    collection_name=collection_name,
+    query=encoder.embed_query("alien invasion"),
+    using="fixed",  # or "sentence" or "semantic"
+    limit=3,
+)
+
+for point in results:
+    print(point)
+
 
 
