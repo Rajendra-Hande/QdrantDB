@@ -136,11 +136,11 @@ for doc in documents:
         points.append(
             models.PointStruct(
             id = id,
-            vector = {'fiexed':encoder.embed_query(chunk)},
+            vector = {'fixed':encoder.embed_query(chunk)},
             payload = {**doc, "chunk": chunk, "chunking": "fixed"}   
             )
         )
         id += 1
 
-     
+
 
