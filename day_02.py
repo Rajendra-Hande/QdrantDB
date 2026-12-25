@@ -1,4 +1,6 @@
 from qdrant_client import QdrantClient, models
+from langchain_openai import OpenAIEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -7,6 +9,18 @@ import os
 client = QdrantClient(
     url = "https://a077b55f-0827-497d-83b4-df27bbe56854.us-east-1-1.aws.cloud.qdrant.io",
     api_key=os.getenv("QDRANT_API_KEY"))
+
+encoder = OpenAIEmbeddings(
+    model="openai/text-embedding-3-small",
+    base_url="https://openrouter.ai/api/v1",
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    check_embedding_ctx_length=False
+)
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size = 200,
+    chunk_overlap = 20    
+)
 
 collection_name = 'my_movies'
 
@@ -98,4 +112,35 @@ documents = [
         "year": 2016,
     }
 ]
+
+if client.collection_exists(collection_name):
+    client.delete_collection(collection_name)
+
+client.create_collection(
+    collection_name= collection_name,
+    vectors_config={
+        'fixed':models.VectorParams(
+            size = encoder.embed_query("test"),
+            distance = models.Distance.COSINE
+        )
+    }
+)
+def get_fixed_chunks(text):
+    return splitter.split_text(text)
+
+points = []
+id = 0
+
+for doc in documents:
+    for chunk in get_fixed_chunks(doc["description"]):
+        points.append(
+            models.PointStruct(
+            id = id,
+            vector = {'fiexed':encoder.embed_query(chunk)},
+            payload = {**doc, "chunk": chunk, "chunking": "fixed"}   
+            )
+        )
+        id += 1
+
+     
 
