@@ -119,12 +119,13 @@ if client.collection_exists(collection_name):
 client.create_collection(
     collection_name= collection_name,
     vectors_config={
-        'fixed':models.VectorParams(
-            size = encoder.embed_query("test"),
+        'fixed': models.VectorParams(
+            size = len(encoder.embed_query("test")),
             distance = models.Distance.COSINE
         )
     }
 )
+
 def get_fixed_chunks(text):
     return splitter.split_text(text)
 
@@ -136,11 +137,18 @@ for doc in documents:
         points.append(
             models.PointStruct(
             id = id,
-            vector = {'fixed':encoder.embed_query(chunk)},
+            vector = {'fixed': encoder.embed_query(chunk)},
             payload = {**doc, "chunk": chunk, "chunking": "fixed"}   
             )
         )
         id += 1
+
+client.upload_points(
+    collection_name= collection_name,
+    points=points
+)
+
+print(f"uploaded {id} vectors")
 
 
 
