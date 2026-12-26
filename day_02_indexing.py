@@ -131,7 +131,6 @@ def get_fixed_chunks(text):
 
 points = []
 id = 0
-
 for doc in documents:
     for chunk in get_fixed_chunks(doc["description"]):
         points.append(
@@ -157,8 +156,8 @@ results = client.query_points(
     limit=3,
 )
 
-for point in results:
-    print(point)
+for result in results:
+    print(result)
 
 
 
