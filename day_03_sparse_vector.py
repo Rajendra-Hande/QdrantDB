@@ -18,7 +18,20 @@ client.create_collection(
     sparse_vectors_config={
         "sparse_vector":models.SparseVectorParams(),
     }
-
 )
+
+client.create_collection(
+    collection_name=collection_name,
+    sparse_vectors_config={
+        "sparse_vector_indexing": models.SparseVectorParams(
+            index=models.SparseIndexParams(
+                full_scan_threshold=0,          # compare directly below this size (index still built)
+                memory=models.Memory.PINNED,    # keep index in RAM (default)
+                datatype=models.VectorStorageDatatype("float32")  # precision inside the index
+            )
+        )
+    },
+)
+
 
 
