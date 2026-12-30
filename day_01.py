@@ -50,17 +50,17 @@ client.create_collection(
     )
 )
 
-# points are the core data entries in Qdrant. Each point can be associated with
-    # 1. ID: Unique Identifier
-    # 2. Vector data: An array of numeric values
-    # 3. Payload(Optional): additional metadata in the form of key-value pairs,
-    #    which can be used for filtering and 
-
 client.create_payload_index(
     collection_name=collection_name,
     field_name="category",
     field_schema=models.PayloadSchemaType.KEYWORD
 )
+
+# points are the core data entries in Qdrant. Each point can be associated with
+    # 1. ID: Unique Identifier
+    # 2. Vector data: An array of numeric values
+    # 3. Payload(Optional): additional metadata in the form of key-value pairs,
+    #    which can be used for filtering and 
 
 points = [
     models.PointStruct(
